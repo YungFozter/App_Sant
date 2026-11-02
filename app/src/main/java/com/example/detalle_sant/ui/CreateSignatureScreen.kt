@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -183,235 +184,248 @@ fun CreateSignatureScreen(
                 )
             }
         ) { innerPadding ->
-            Column(
-                modifier = modifier
+            Box(
+                modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 20.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(innerPadding),
+                contentAlignment = Alignment.TopCenter
             ) {
-                Spacer(Modifier.height(4.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.12f))
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "Nombre de la firma",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = surfaceBlack
-                        )
-                        OutlinedTextField(
-                            value = signatureName,
-                            onValueChange = { signatureName = it },
-                            placeholder = { Text("Ej. Firma principal", color = Color.Gray) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            leadingIcon = { Icon(Icons.Outlined.Edit, null, tint = surfaceBlack) },
-                            shape = RoundedCornerShape(18.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = surfaceBlack,
-                                unfocusedTextColor = surfaceBlack,
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedBorderColor = surfaceBlack,
-                                unfocusedBorderColor = Color.Black.copy(alpha = 0.15f),
-                                focusedLabelColor = surfaceBlack,
-                                unfocusedLabelColor = Color.Black,
-                                cursorColor = surfaceBlack
-                            )
-                        )
-                    }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    RoleToggleCard(
-                        selectedRole = selectedRole,
-                        onToggle = {
-                            selectedRole = if (selectedRole == SignatureRole.REMITENTE) {
-                                SignatureRole.CLIENTE_DESTINATARIO
-                            } else {
-                                SignatureRole.REMITENTE
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ThicknessCard(
-                        value = strokeWidth,
-                        onValueChange = { strokeWidth = it },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Button(
-                    onClick = { showColorPalette = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = surfaceBlack,
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, borderGray)
-                ) {
-                    Icon(Icons.Outlined.Palette, null, tint = Color.White)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Seleccionar color")
-                }
-
-                Card(
-                    modifier = Modifier
+                Column(
+                    modifier = modifier
+                        .widthIn(max = 760.dp)
                         .fillMaxWidth()
-                        .height(280.dp)
-                        .border(1.dp, Color.Black, RoundedCornerShape(24.dp)),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                        .padding(horizontal = 20.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .onSizeChanged { canvasSize = it }
-                            .pointerInput(selectedColor, strokeWidth) {
-                                detectTapGestures(
-                                    onTap = { offset ->
-                                        strokes = strokes + SignatureStroke(listOf(offset), selectedColor, strokeWidth)
-                                    }
-                                )
-                            }
-                            .pointerInput(selectedColor, strokeWidth) {
-                                detectDragGestures(
-                                    onDragStart = { offset ->
-                                        currentStroke = listOf(offset)
-                                    },
-                                    onDrag = { change, _ ->
-                                        currentStroke = currentStroke + change.position
-                                    },
-                                    onDragEnd = {
-                                        if (currentStroke.size > 1) {
-                                            strokes = strokes + SignatureStroke(currentStroke, selectedColor, strokeWidth)
-                                        }
-                                        currentStroke = emptyList()
-                                    }
-                                )
-                            }
+                    Spacer(Modifier.height(4.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.12f))
                     ) {
-                        ComposeCanvas(modifier = Modifier.fillMaxSize()) {
-                            drawRect(color = Color.White)
-                            strokes.forEach { stroke ->
-                                if (stroke.points.size == 1) {
-                                    drawCircle(
-                                        color = stroke.color,
-                                        radius = stroke.width / 2f,
-                                        center = stroke.points.first()
-                                    )
-                                } else {
-                                    val path = Path().apply {
-                                        moveTo(stroke.points.first().x, stroke.points.first().y)
-                                        stroke.points.drop(1).forEach { point -> lineTo(point.x, point.y) }
-                                    }
-                                    drawPath(
-                                        path = path,
-                                        color = stroke.color,
-                                        style = Stroke(width = stroke.width, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                    )
-                                }
-                            }
-
-                            if (currentStroke.isNotEmpty()) {
-                                val path = Path().apply {
-                                    moveTo(currentStroke.first().x, currentStroke.first().y)
-                                    currentStroke.drop(1).forEach { point -> lineTo(point.x, point.y) }
-                                }
-                                drawPath(
-                                    path = path,
-                                    color = selectedColor,
-                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "Nombre de la firma",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = surfaceBlack
+                            )
+                            OutlinedTextField(
+                                value = signatureName,
+                                onValueChange = { signatureName = it },
+                                placeholder = { Text("Ej. Firma principal", color = Color.Gray) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                leadingIcon = { Icon(Icons.Outlined.Edit, null, tint = surfaceBlack) },
+                                shape = RoundedCornerShape(18.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = surfaceBlack,
+                                    unfocusedTextColor = surfaceBlack,
+                                    focusedContainerColor = Color.White,
+                                    unfocusedContainerColor = Color.White,
+                                    focusedBorderColor = surfaceBlack,
+                                    unfocusedBorderColor = Color.Black.copy(alpha = 0.15f),
+                                    focusedLabelColor = surfaceBlack,
+                                    unfocusedLabelColor = Color.Black,
+                                    cursorColor = surfaceBlack
                                 )
-                            }
-                        }
-
-                        if (strokes.isEmpty() && currentStroke.isEmpty()) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Dibuja aquí tu firma", color = Color.Gray)
-                            }
+                            )
                         }
                     }
-                }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = clearCanvas,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.Black
-                        ),
-                        border = BorderStroke(1.dp, borderGray)
-                    ) {
-                        Icon(Icons.Default.Delete, null, tint = Color.Black)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Deshacer trazo")
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        RoleToggleCard(
+                            selectedRole = selectedRole,
+                            onToggle = {
+                                selectedRole = if (selectedRole == SignatureRole.REMITENTE) {
+                                    SignatureRole.CLIENTE_DESTINATARIO
+                                } else {
+                                    SignatureRole.REMITENTE
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ThicknessCard(
+                            value = strokeWidth,
+                            onValueChange = { strokeWidth = it },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
 
                     Button(
-                        onClick = {
-                            if (signatureName.isBlank()) {
-                                Toast.makeText(context, "Ingresa un nombre para la firma", Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            if (strokes.isEmpty()) {
-                                Toast.makeText(context, "Dibuja una firma antes de guardar", Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            scope.launch {
-                                val bitmap = renderBitmap(canvasSize)
-                                val strokeDataList = strokes.map { s ->
-                                    SignatureStrokeData(
-                                        points = s.points.map { PointData(it.x, it.y) },
-                                        colorArgb = s.color.toArgb(),
-                                        width = s.width
-                                    )
-                                }
-                                
-                                if (signatureId != null) {
-                                    signatureRepository.updateSignature(
-                                        signatureId,
-                                        signatureName.trim(),
-                                        selectedRole,
-                                        bitmap,
-                                        strokeDataList
-                                    )
-                                    Toast.makeText(context, "Firma actualizada", Toast.LENGTH_SHORT).show()
-                                } else {
-                                    signatureRepository.saveSignature(
-                                        signatureName.trim(),
-                                        selectedRole,
-                                        bitmap,
-                                        strokeDataList
-                                    )
-                                    Toast.makeText(context, "Firma guardada", Toast.LENGTH_SHORT).show()
-                                }
-                                onNavigateUp()
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
+                        onClick = { showColorPalette = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = surfaceBlack,
                             contentColor = Color.White
-                        )
+                        ),
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(1.dp, borderGray)
                     ) {
-                        Icon(Icons.Default.Save, null, tint = Color.White)
+                        Icon(Icons.Outlined.Palette, null, tint = Color.White)
                         Spacer(Modifier.width(8.dp))
-                        Text("Guardar firma")
+                        Text("Seleccionar color", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(280.dp)
+                            .border(1.dp, Color.Black, RoundedCornerShape(24.dp)),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .onSizeChanged { canvasSize = it }
+                                .pointerInput(selectedColor, strokeWidth) {
+                                    detectTapGestures(
+                                        onTap = { offset ->
+                                            strokes = strokes + SignatureStroke(listOf(offset), selectedColor, strokeWidth)
+                                        }
+                                    )
+                                }
+                                .pointerInput(selectedColor, strokeWidth) {
+                                    detectDragGestures(
+                                        onDragStart = { offset ->
+                                            currentStroke = listOf(offset)
+                                        },
+                                        onDrag = { change, _ ->
+                                            currentStroke = currentStroke + change.position
+                                        },
+                                        onDragEnd = {
+                                            if (currentStroke.size > 1) {
+                                                strokes = strokes + SignatureStroke(currentStroke, selectedColor, strokeWidth)
+                                            }
+                                            currentStroke = emptyList()
+                                        }
+                                    )
+                                }
+                        ) {
+                            ComposeCanvas(modifier = Modifier.fillMaxSize()) {
+                                drawRect(color = Color.White)
+                                strokes.forEach { stroke ->
+                                    if (stroke.points.size == 1) {
+                                        drawCircle(
+                                            color = stroke.color,
+                                            radius = stroke.width / 2f,
+                                            center = stroke.points.first()
+                                        )
+                                    } else {
+                                        val path = Path().apply {
+                                            moveTo(stroke.points.first().x, stroke.points.first().y)
+                                            stroke.points.drop(1).forEach { point -> lineTo(point.x, point.y) }
+                                        }
+                                        drawPath(
+                                            path = path,
+                                            color = stroke.color,
+                                            style = Stroke(width = stroke.width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                        )
+                                    }
+                                }
+
+                                if (currentStroke.isNotEmpty()) {
+                                    val path = Path().apply {
+                                        moveTo(currentStroke.first().x, currentStroke.first().y)
+                                        currentStroke.drop(1).forEach { point -> lineTo(point.x, point.y) }
+                                    }
+                                    drawPath(
+                                        path = path,
+                                        color = selectedColor,
+                                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                    )
+                                }
+                            }
+
+                            if (strokes.isEmpty() && currentStroke.isEmpty()) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Dibuja aquí tu firma", color = Color.Gray)
+                                }
+                            }
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = clearCanvas,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color.Black
+                            ),
+                            border = BorderStroke(1.dp, borderGray)
+                        ) {
+                            Icon(Icons.Default.Delete, null, tint = Color.Black)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Deshacer", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+
+                        Button(
+                            onClick = {
+                                if (signatureName.isBlank()) {
+                                    Toast.makeText(context, "Ingresa un nombre para la firma", Toast.LENGTH_SHORT).show()
+                                    return@Button
+                                }
+                                if (strokes.isEmpty()) {
+                                    Toast.makeText(context, "Dibuja una firma antes de guardar", Toast.LENGTH_SHORT).show()
+                                    return@Button
+                                }
+                                scope.launch {
+                                    val bitmap = renderBitmap(canvasSize)
+                                    val strokeDataList = strokes.map { s ->
+                                        SignatureStrokeData(
+                                            points = s.points.map { PointData(it.x, it.y) },
+                                            colorArgb = s.color.toArgb(),
+                                            width = s.width
+                                        )
+                                    }
+                                    
+                                    if (signatureId != null) {
+                                        signatureRepository.updateSignature(
+                                            signatureId,
+                                            signatureName.trim(),
+                                            selectedRole,
+                                            bitmap,
+                                            strokeDataList
+                                        )
+                                        Toast.makeText(context, "Firma actualizada", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        signatureRepository.saveSignature(
+                                            signatureName.trim(),
+                                            selectedRole,
+                                            bitmap,
+                                            strokeDataList
+                                        )
+                                        Toast.makeText(context, "Firma guardada", Toast.LENGTH_SHORT).show()
+                                    }
+                                    onNavigateUp()
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = surfaceBlack,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(Icons.Default.Save, null, tint = Color.White)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Guardar", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    
+                    Spacer(Modifier.height(24.dp))
                 }
-                
-                Spacer(Modifier.height(24.dp))
             }
         }
     }
@@ -428,7 +442,10 @@ fun CreateSignatureScreen(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text("Elige el color de la firma", color = Color.DarkGray)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -453,13 +470,17 @@ fun CreateSignatureScreen(
             confirmButton = {
                 Button(
                     onClick = { showColorPalette = false },
+                    modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = surfaceBlack, contentColor = Color.White)
                 ) {
                     Text("Listo")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showColorPalette = false }) {
+                TextButton(
+                    onClick = { showColorPalette = false },
+                    modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                ) {
                     Text("Cancelar", color = surfaceBlack)
                 }
             }
@@ -475,13 +496,13 @@ fun RoleToggleCard(
 ) {
     Surface(
         onClick = onToggle,
-        modifier = modifier.height(88.dp),
+        modifier = modifier.defaultMinSize(minHeight = 88.dp),
         shape = RoundedCornerShape(18.dp),
         color = Color.White,
         border = BorderStroke(1.dp, Color.Black)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start
         ) {
@@ -489,20 +510,26 @@ fun RoleToggleCard(
                 text = "Tipo de firma",
                 color = Color.Gray,
                 fontSize = 10.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = selectedRole.displayName,
                 color = Color.Black,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "Toca para cambiar",
                 color = Color.Gray,
-                fontSize = 10.sp
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -515,13 +542,13 @@ fun ThicknessCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.height(88.dp),
+        modifier = modifier.defaultMinSize(minHeight = 88.dp),
         shape = RoundedCornerShape(18.dp),
         color = Color.White,
         border = BorderStroke(1.dp, Color.Black)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text(

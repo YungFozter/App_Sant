@@ -92,7 +92,12 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                 ) 
             },
             text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     when (recoveryStep) {
                         0 -> {
                             Text(
@@ -205,7 +210,9 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                             2 -> showResetDialog = false
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = primaryBlack)
                 ) {
@@ -222,7 +229,8 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                 brush = Brush.verticalGradient(
                     colors = listOf(Color.White, softGray)
                 )
-            )
+            ),
+        contentAlignment = Alignment.TopCenter
     ) {
         // Elemento decorativo de fondo (Token 3)
         Box(
@@ -236,44 +244,46 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
         Column(
             modifier = modifier
                 .fillMaxSize()
+                .widthIn(max = 520.dp)
                 .padding(horizontal = 28.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
-            // Icono Superior (Según Imagen)
+            // Icono Superior
             Surface(
-                modifier = Modifier.size(100.dp),
+                modifier = Modifier.size(92.dp),
                 shape = RoundedCornerShape(24.dp),
                 color = Color.White,
-                shadowElevation = 10.dp
+                shadowElevation = 8.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.MenuBook,
                         contentDescription = null,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(44.dp),
                         tint = primaryBlack
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            // Título (Token 2)
+            // Título fluido
             Text(
                 text = "Bienvenido de nuevo",
-                fontSize = 32.sp, // Ajustado para que quepa bien en una línea
+                fontSize = 30.sp,
                 fontWeight = FontWeight.Black,
                 color = primaryBlack,
                 fontFamily = FontFamily.SansSerif,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                lineHeight = 36.sp
             )
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(36.dp))
 
-            // Main Card (Token 4)
+            // Main Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -307,7 +317,7 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
                     )
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
 
                     Button(
                         onClick = { 
@@ -321,17 +331,19 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                                 }
                             }
                          },
-                        modifier = Modifier.fillMaxWidth().height(60.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 56.dp),
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = primaryBlack, contentColor = Color.White),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
                     ) {
-                        Text("Entrar", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text("Entrar", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(36.dp))
 
             // Footer Links
             TextButton(onClick = onNavigateToRegister) {
@@ -339,7 +351,8 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                     text = "¿No tienes cuenta? Regístrate aquí",
                     color = primaryBlack,
                     fontWeight = FontWeight.Black,
-                    fontSize = 14.sp
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
                 )
             }
 
@@ -354,11 +367,12 @@ fun LoginScreen(modifier: Modifier = Modifier, onNavigateToHome: () -> Unit, onN
                     text = "¿Olvidaste tu contraseña?",
                     color = primaryBlack.copy(alpha = 0.6f),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
                 )
             }
             
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }

@@ -62,7 +62,8 @@ fun RegisterScreen(modifier: Modifier = Modifier, onNavigateToLogin: () -> Unit)
                 brush = Brush.verticalGradient(
                     colors = listOf(Color.White, softGray)
                 )
-            )
+            ),
+        contentAlignment = Alignment.TopCenter
     ) {
         // Círculo decorativo de fondo para dar profundidad
         Box(
@@ -101,29 +102,30 @@ fun RegisterScreen(modifier: Modifier = Modifier, onNavigateToLogin: () -> Unit)
                 modifier = modifier
                     .fillMaxSize()
                     .padding(padding)
+                    .widthIn(max = 520.dp)
                     .padding(horizontal = 28.dp)
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Encabezado centrado con tipografía más elegante
+                // Encabezado centrado con tipografía fluida
                 Text(
                     text = "Bienvenido a\nDetalle Sant",
-                    fontSize = 36.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Black,
                     color = primaryBlack,
-                    lineHeight = 42.sp,
+                    lineHeight = 38.sp,
                     fontFamily = FontFamily.SansSerif,
                     textAlign = TextAlign.Center
                 )
                 
                 Text(
                     text = "Crea una cuenta para personalizar tus experiencias",
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     color = primaryBlack.copy(alpha = 0.6f),
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 12.dp, bottom = 40.dp),
+                    modifier = Modifier.padding(top = 10.dp, bottom = 32.dp),
                     textAlign = TextAlign.Center
                 )
 
@@ -180,7 +182,7 @@ fun RegisterScreen(modifier: Modifier = Modifier, onNavigateToLogin: () -> Unit)
                             )
                         )
 
-                        Spacer(modifier = Modifier.height(32.dp))
+                        Spacer(modifier = Modifier.height(28.dp))
 
                         Button(
                             onClick = { 
@@ -191,7 +193,7 @@ fun RegisterScreen(modifier: Modifier = Modifier, onNavigateToLogin: () -> Unit)
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(60.dp),
+                                .defaultMinSize(minHeight = 56.dp),
                             shape = RoundedCornerShape(20.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryBlack,
@@ -202,14 +204,14 @@ fun RegisterScreen(modifier: Modifier = Modifier, onNavigateToLogin: () -> Unit)
                             Text(
                                 text = "Crear Cuenta",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
+                                fontSize = 17.sp,
                                 letterSpacing = 1.sp
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(36.dp))
 
                 // Footer
                 Row(
@@ -233,7 +235,7 @@ fun RegisterScreen(modifier: Modifier = Modifier, onNavigateToLogin: () -> Unit)
                     }
                 }
                 
-                Spacer(modifier = Modifier.height(40.dp))
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
     }

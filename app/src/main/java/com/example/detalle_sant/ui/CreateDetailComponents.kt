@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.detalle_sant.data.InvoiceItem
@@ -190,12 +191,16 @@ fun CreateDetailItemRow(
                     text = item.equipment,
                     fontWeight = FontWeight.Black,
                     fontSize = 16.sp,
-                    color = primaryBlack
+                    color = primaryBlack,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${item.brand} • ${item.model}",
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             IconButton(onClick = onDelete) {
@@ -338,12 +343,13 @@ fun CreateDetailSignatureCard(
                 onClick = { if (enabled) onCreateSignature() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(44.dp),
+                    .defaultMinSize(minHeight = 44.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryBlack,
                     contentColor = Color.White
-                )
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Draw,
@@ -351,7 +357,13 @@ fun CreateDetailSignatureCard(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("Dibujar Nueva", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(
+                    text = "Dibujar Nueva",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

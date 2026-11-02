@@ -553,7 +553,7 @@ fun CreateDetailScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(60.dp)
+                                .defaultMinSize(minHeight = 56.dp)
                                 .border(2.dp, primaryBlack, buttonShape),
                             shape = buttonShape,
                             colors = ButtonDefaults.buttonColors(
@@ -569,7 +569,8 @@ fun CreateDetailScreen(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = if (itemBeingEdited != null) "Guardar Cambios" else "Añadir a la lista",
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
                             )
                         }
 

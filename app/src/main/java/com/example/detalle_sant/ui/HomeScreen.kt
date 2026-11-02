@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,7 +71,8 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color.White, softGray)))
+            .background(Brush.verticalGradient(listOf(Color.White, softGray))),
+        contentAlignment = Alignment.TopCenter
     ) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -82,7 +84,9 @@ fun HomeScreen(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Black,
                             fontFamily = FontFamily.SansSerif,
-                            color = primaryBlack
+                            color = primaryBlack,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
                     actions = {
@@ -137,6 +141,7 @@ fun HomeScreen(
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .widthIn(max = 760.dp)
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -151,25 +156,29 @@ fun HomeScreen(
                                 fontSize = 16.sp,
                                 color = Color.DarkGray,
                                 textAlign = TextAlign.Center,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Dashboard Card con contraste fuerte y borde negro
+                    // Dashboard Card adaptable sin altura rígida
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(210.dp)
+                            .defaultMinSize(minHeight = 200.dp)
                             .border(2.dp, primaryBlack, RoundedCornerShape(32.dp)),
                         shape = RoundedCornerShape(32.dp),
                         colors = CardDefaults.cardColors(containerColor = primaryBlack),
                         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxSize().padding(24.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -177,15 +186,19 @@ fun HomeScreen(
                                 text = "TOTAL ACUMULADO",
                                 color = Color.LightGray.copy(alpha = 0.7f),
                                 style = MaterialTheme.typography.labelLarge,
-                                letterSpacing = 2.sp
+                                letterSpacing = 2.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = "Bs ${String.format(Locale.getDefault(), "%.2f", totalAccumulated)}",
                                 color = Color.White,
-                                fontSize = 36.sp,
+                                fontSize = 32.sp,
                                 fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily.SansSerif,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(
@@ -198,9 +211,9 @@ fun HomeScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
 
-                    // Quick Actions con color y bordes negros
+                    // Quick Actions con color, bordes negros y altura elástica
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -247,7 +260,7 @@ fun HomeScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(40.dp))
+                    Spacer(modifier = Modifier.height(36.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -265,7 +278,7 @@ fun HomeScreen(
                         }
                     }
                     
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
                 
                 if (recentDetails.isEmpty()) {
@@ -283,7 +296,7 @@ fun HomeScreen(
                             status = detail.status,
                             borderColor = primaryBlack
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
                     }
                 }
                 
@@ -310,14 +323,18 @@ fun StatusSummaryItem(label: String, amount: Double, dotColor: Color) {
                 text = label,
                 color = Color.LightGray.copy(alpha = 0.6f),
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Text(
             text = "Bs ${String.format(Locale.getDefault(), "%.2f", amount)}",
             color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -334,14 +351,16 @@ fun PremiumActionTile(
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(110.dp)
+            .defaultMinSize(minHeight = 100.dp)
             .border(2.dp, borderColor, RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
         color = backgroundColor,
         shadowElevation = 4.dp
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 14.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -355,8 +374,16 @@ fun PremiumActionTile(
             ) {
                 Icon(icon, contentDescription = null, tint = borderColor, modifier = Modifier.size(20.dp))
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(text = text, color = borderColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = text, 
+                color = borderColor, 
+                fontWeight = FontWeight.Black, 
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -392,8 +419,21 @@ fun PremiumDetailItem(client: String, count: Int, date: String, status: DetailSt
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = client, fontWeight = FontWeight.Black, color = borderColor, fontSize = 16.sp)
-                Text(text = "$count Equipos • $date", style = MaterialTheme.typography.bodySmall, color = Color.DarkGray)
+                Text(
+                    text = client,
+                    fontWeight = FontWeight.Black,
+                    color = borderColor,
+                    fontSize = 16.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "$count Equipos • $date",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.DarkGray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             if (status == DetailStatus.FINISHED) {
                 Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = null, tint = borderColor.copy(0.3f), modifier = Modifier.size(16.dp))

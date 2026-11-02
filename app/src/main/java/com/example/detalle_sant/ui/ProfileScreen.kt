@@ -127,7 +127,8 @@ fun ProfileScreen(modifier: Modifier = Modifier, onNavigateUp: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundBrush)
+            .background(backgroundBrush),
+        contentAlignment = Alignment.TopCenter
     ) {
         // Fondo Orgánico
         Box(
@@ -186,6 +187,7 @@ fun ProfileScreen(modifier: Modifier = Modifier, onNavigateUp: () -> Unit) {
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .widthIn(max = 680.dp)
                     .padding(horizontal = 24.dp)
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -316,7 +318,7 @@ fun ProfileScreen(modifier: Modifier = Modifier, onNavigateUp: () -> Unit) {
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp)
+                        .defaultMinSize(minHeight = 56.dp)
                         .border(2.dp, primaryBlack, RoundedCornerShape(20.dp)),
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(

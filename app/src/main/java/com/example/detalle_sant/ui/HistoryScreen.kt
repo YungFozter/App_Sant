@@ -7,8 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
@@ -27,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -132,7 +135,8 @@ fun HistoryScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundBrush)
+            .background(backgroundBrush),
+        contentAlignment = Alignment.TopCenter
     ) {
         // Fondo Orgánico (Token 3)
         Box(
@@ -172,6 +176,7 @@ fun HistoryScreen(
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .widthIn(max = 760.dp)
                     .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 contentPadding = PaddingValues(bottom = 32.dp)
@@ -234,7 +239,9 @@ fun PremiumHistorySectionHeader(title: String, count: Int, primaryBlack: Color) 
             fontWeight = FontWeight.Black,
             letterSpacing = 1.5.sp,
             color = primaryBlack.copy(alpha = 0.6f),
-            fontSize = 12.sp
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Surface(
             color = primaryBlack.copy(0.05f),
@@ -280,12 +287,21 @@ fun PremiumHistoryCard(detail: Detail, primaryBlack: Color, onClick: () -> Unit,
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = detail.client, fontWeight = FontWeight.Black, color = primaryBlack, fontSize = 16.sp)
+                Text(
+                    text = detail.client, 
+                    fontWeight = FontWeight.Black, 
+                    color = primaryBlack, 
+                    fontSize = 16.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(
                     text = "${detail.items.size} Equipos • ${sdf.format(detail.date)}", 
                     style = MaterialTheme.typography.bodySmall, 
                     color = primaryBlack.copy(alpha = 0.5f),
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             IconButton(onClick = onDelete) {
@@ -316,7 +332,12 @@ fun DetailDisplayDialog(detail: Detail, primaryBlack: Color, onDismiss: () -> Un
             ) 
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 // Campos de configuración del PDF
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -368,24 +389,43 @@ fun DetailDisplayDialog(detail: Detail, primaryBlack: Color, onDismiss: () -> Un
 
                 Column {
                     Text("CLIENTE", fontWeight = FontWeight.Black, color = primaryBlack.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.sp)
-                    Text(detail.client, fontWeight = FontWeight.Black, fontSize = 18.sp, color = primaryBlack)
+                    Text(
+                        text = detail.client, 
+                        fontWeight = FontWeight.Black, 
+                        fontSize = 18.sp, 
+                        color = primaryBlack,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("NIT", fontWeight = FontWeight.Black, color = primaryBlack.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.sp)
-                        Text(detail.clientNit, fontWeight = FontWeight.Bold, color = primaryBlack)
+                        Text(
+                            text = detail.clientNit, 
+                            fontWeight = FontWeight.Bold, 
+                            color = primaryBlack,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text("FECHA", fontWeight = FontWeight.Black, color = primaryBlack.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.sp)
-                        Text(sdf.format(detail.date), fontWeight = FontWeight.Bold, color = primaryBlack)
+                        Text(
+                            text = sdf.format(detail.date), 
+                            fontWeight = FontWeight.Bold, 
+                            color = primaryBlack,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp, color = primaryBlack.copy(0.1f))
                 
                 Text("EQUIPOS", fontWeight = FontWeight.Black, color = primaryBlack.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.sp)
-                LazyColumn(Modifier.heightIn(max = 240.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(detail.items) { item ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    detail.items.forEach { item ->
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color(0xFFF1F1F1),
@@ -393,15 +433,30 @@ fun DetailDisplayDialog(detail: Detail, primaryBlack: Color, onDismiss: () -> Un
                             border = BorderStroke(1.dp, primaryBlack.copy(alpha = 0.05f))
                         ) {
                             Column(Modifier.padding(12.dp)) {
-                                Text(text = item.equipment, fontWeight = FontWeight.Black, color = primaryBlack)
+                                Text(
+                                    text = item.equipment, 
+                                    fontWeight = FontWeight.Black, 
+                                    color = primaryBlack,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                                 Text(
                                     text = "${item.brand} • ${item.model}", 
                                     style = MaterialTheme.typography.bodySmall, 
                                     color = primaryBlack.copy(alpha = 0.5f),
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 if (item.totalAmount.isNotEmpty()) {
-                                    Text(text = "Bs ${item.totalAmount}", fontWeight = FontWeight.Black, color = primaryBlack, modifier = Modifier.padding(top = 4.dp))
+                                    Text(
+                                        text = "Bs ${item.totalAmount}", 
+                                        fontWeight = FontWeight.Black, 
+                                        color = primaryBlack, 
+                                        modifier = Modifier.padding(top = 4.dp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
@@ -419,25 +474,25 @@ fun DetailDisplayDialog(detail: Detail, primaryBlack: Color, onDismiss: () -> Un
                     onClick = { onGeneratePdf(customTitle, customFileName) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .border(1.5.dp, primaryBlack, RoundedCornerShape(16.dp)),
                     colors = ButtonDefaults.buttonColors(containerColor = primaryBlack, contentColor = Color.White),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Icon(Icons.Outlined.PictureAsPdf, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Generar PDF", fontWeight = FontWeight.Bold)
+                    Text("Generar PDF", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 
                 OutlinedButton(
                     onClick = onEdit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
+                        .defaultMinSize(minHeight = 48.dp),
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.dp, Color.LightGray.copy(0.5f))
                 ) {
-                    Text("Editar Información", color = primaryBlack, fontWeight = FontWeight.Bold)
+                    Text("Editar Información", color = primaryBlack, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 TextButton(

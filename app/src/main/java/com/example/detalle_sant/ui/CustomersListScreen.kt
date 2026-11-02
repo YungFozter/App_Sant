@@ -7,8 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -29,6 +31,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.detalle_sant.data.Customer
@@ -109,7 +112,8 @@ fun CustomersListScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color.White, softGray)))
+            .background(Brush.verticalGradient(listOf(Color.White, softGray))),
+        contentAlignment = Alignment.TopCenter
     ) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -148,6 +152,7 @@ fun CustomersListScreen(
                 modifier = modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .widthIn(max = 760.dp)
                     .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(bottom = 32.dp)
@@ -211,12 +216,33 @@ fun CustomerCard(
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = customer.name, fontWeight = FontWeight.Black, color = primaryBlack, fontSize = 16.sp)
+                Text(
+                    text = customer.name, 
+                    fontWeight = FontWeight.Black, 
+                    color = primaryBlack, 
+                    fontSize = 16.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 if (customer.nit.isNotEmpty()) {
-                    Text(text = "NIT: ${customer.nit}", fontSize = 12.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "NIT: ${customer.nit}", 
+                        fontSize = 12.sp, 
+                        color = Color.Gray, 
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 if (customer.phone.isNotEmpty()) {
-                    Text(text = "Tel: ${customer.phone}", fontSize = 12.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Tel: ${customer.phone}", 
+                        fontSize = 12.sp, 
+                        color = Color.Gray, 
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
             IconButton(onClick = onEdit) {
@@ -255,7 +281,12 @@ fun CustomerDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 PremiumInputField(
                     value = name,
                     onValueChange = { name = it },
@@ -282,7 +313,7 @@ fun CustomerDialog(
                 onClick = { if (name.isNotBlank()) onSave(name, nit, phone) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp)
+                    .defaultMinSize(minHeight = 52.dp)
                     .border(2.dp, primaryBlack, RoundedCornerShape(20.dp)),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -291,13 +322,19 @@ fun CustomerDialog(
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
             ) {
-                Text("Guardar Cliente", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    text = "Guardar Cliente", 
+                    fontWeight = FontWeight.Bold, 
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
             ) {
                 Text("Cancelar", color = primaryBlack, fontWeight = FontWeight.Black)
             }

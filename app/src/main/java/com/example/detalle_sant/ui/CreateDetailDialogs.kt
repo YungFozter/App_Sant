@@ -6,7 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -19,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.detalle_sant.data.Customer
@@ -64,7 +67,7 @@ fun CreateDetailSaveDialog(
                 onClick = { onSave(DetailStatus.FINISHED) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp)
+                    .defaultMinSize(minHeight = 52.dp)
                     .border(2.dp, primaryBlack, RoundedCornerShape(20.dp)),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -73,7 +76,13 @@ fun CreateDetailSaveDialog(
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
             ) {
-                Text("Marcar como Finalizado", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    text = "Marcar como Finalizado", 
+                    fontWeight = FontWeight.Bold, 
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         },
         dismissButton = {
@@ -81,9 +90,15 @@ fun CreateDetailSaveDialog(
                 onClick = { onSave(DetailStatus.PENDING) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp)
+                    .padding(top = 4.dp)
             ) {
-                Text("Guardar como Pendiente", color = primaryBlack, fontWeight = FontWeight.Black)
+                Text(
+                    text = "Guardar como Pendiente", 
+                    color = primaryBlack, 
+                    fontWeight = FontWeight.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     )
@@ -122,7 +137,12 @@ fun CreateDetailCustomerActionDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 Text(
                     text = if (existingCustomer != null)
                         "Hemos detectado datos similares. Compara y decide qué hacer:"
@@ -160,12 +180,12 @@ fun CreateDetailCustomerActionDialog(
                         onClick = { onAction(CustomerSaveAction.UPDATE) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .defaultMinSize(minHeight = 48.dp)
                             .border(2.dp, primaryBlack, RoundedCornerShape(16.dp)),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = primaryBlack, contentColor = Color.White)
                     ) {
-                        Text("Actualizar Existente", fontWeight = FontWeight.Bold)
+                        Text("Actualizar Existente", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
@@ -173,7 +193,7 @@ fun CreateDetailCustomerActionDialog(
                     onClick = { onAction(CustomerSaveAction.NEW) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .border(1.5.dp, primaryBlack, RoundedCornerShape(16.dp)),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -181,14 +201,26 @@ fun CreateDetailCustomerActionDialog(
                         contentColor = if (existingCustomer == null) Color.White else primaryBlack
                     )
                 ) {
-                    Text(if (existingCustomer == null) "Guardar Cliente" else "Guardar como Nuevo", fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (existingCustomer == null) "Guardar Cliente" else "Guardar como Nuevo", 
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
                 TextButton(
                     onClick = { onAction(CustomerSaveAction.SKIP) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Solo guardar detalle (Omitir)", color = Color.Gray, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text(
+                        text = "Solo guardar detalle (Omitir)", 
+                        color = Color.Gray, 
+                        fontWeight = FontWeight.Black, 
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         },
@@ -235,7 +267,9 @@ fun CreateDetailComparisonRow(label: String, old: String, new: String, primaryBl
                 fontWeight = FontWeight.Bold,
                 color = primaryBlack.copy(alpha = 0.4f),
                 modifier = Modifier.weight(1f),
-                maxLines = 1
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = true
             )
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -252,7 +286,9 @@ fun CreateDetailComparisonRow(label: String, old: String, new: String, primaryBl
                 color = if (isDifferent) highlightColor else primaryBlack,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.End,
-                maxLines = 1
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = true
             )
         }
         if (isDifferent) {
@@ -336,12 +372,12 @@ fun CreateDetailCustomerPickerDialog(
                                 border = BorderStroke(1.dp, primaryBlack.copy(alpha = 0.1f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(72.dp)
+                                    .defaultMinSize(minHeight = 72.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp),
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
@@ -360,6 +396,7 @@ fun CreateDetailCustomerPickerDialog(
                                             fontWeight = FontWeight.Black,
                                             color = primaryBlack,
                                             maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                             fontSize = 15.sp
                                         )
                                         Spacer(Modifier.height(2.dp))
@@ -371,13 +408,27 @@ fun CreateDetailCustomerPickerDialog(
                                             if (customer.nit.isNotEmpty()) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Text("NIT: ", fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                                                    Text(customer.nit, fontSize = 11.sp, color = primaryBlack, fontWeight = FontWeight.Black)
+                                                    Text(
+                                                        text = customer.nit, 
+                                                        fontSize = 11.sp, 
+                                                        color = primaryBlack, 
+                                                        fontWeight = FontWeight.Black,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
                                                 }
                                             }
                                             if (customer.phone.isNotEmpty()) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Text("TEL: ", fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                                                    Text(customer.phone, fontSize = 11.sp, color = primaryBlack, fontWeight = FontWeight.Black)
+                                                    Text(
+                                                        text = customer.phone, 
+                                                        fontSize = 11.sp, 
+                                                        color = primaryBlack, 
+                                                        fontWeight = FontWeight.Black,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
                                                 }
                                             }
                                             if (customer.nit.isEmpty() && customer.phone.isEmpty()) {
