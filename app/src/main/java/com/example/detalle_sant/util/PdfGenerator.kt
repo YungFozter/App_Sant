@@ -231,36 +231,49 @@ class PdfGenerator(private val context: Context) {
         val headerBottom = drawOutlineSectionHeader(canvas!!, "NOTA / COMENTARIOS", localY, stroke)
         localY = headerBottom + 8f
         
-        val textX = margin + 10f
-        val lineHeight = textPaint.textSize + 5f
-        val maxWidth = pageWidth - (2 * margin) - 20f
-        val lines = splitText(note, textPaint, maxWidth)
+        val horizontalPadding = 14f
+        val textX = margin + horizontalPadding
+        val notePaint = Paint(textPaint).apply {
+            textSize = 9.5f
+            typeface = Typeface.DEFAULT
+            color = blackColor
+        }
+        val lineHeight = notePaint.textSize + 4.5f
+        val maxWidth = pageWidth - (2 * margin) - (2 * horizontalPadding)
+        val formattedNote = PdfNoteFormatter.normalizeNote(note)
+        val lines = splitText(formattedNote, notePaint, maxWidth)
         
-        // Dibujar borde de la caja (estimado total o hasta fin de página)
-        val initialY = localY
-        var textY = localY + 12f + textPaint.textSize
+        var currentBoxStartY = localY
+        var textY = currentBoxStartY + 14f + notePaint.textSize
 
         for (line in lines) {
             // Si la línea no cabe, cerrar página y continuar en nueva
             if (textY + lineHeight + footerHeight > pageHeight - margin) {
-                // Dibujar fondo/borde de lo que se hizo
-                val currentBoxRect = RectF(margin, initialY, pageWidth - margin, textY - textPaint.textSize)
-                canvas?.drawRect(currentBoxRect, stroke)
+                val currentBoxRect = RectF(
+                    margin, 
+                    currentBoxStartY, 
+                    pageWidth - margin, 
+                    maxOf(textY - notePaint.textSize + 6f, currentBoxStartY + 30f)
+                )
+                canvas?.drawRoundRect(currentBoxRect, 6f, 6f, stroke)
                 
                 finishCurrentPage()
                 startNewPage()
-                localY = margin
-                textY = localY + 12f + textPaint.textSize
+                currentBoxStartY = margin
+                textY = currentBoxStartY + 14f + notePaint.textSize
             }
-            canvas?.drawText(line, textX, textY, textPaint)
+            if (line.isNotEmpty()) {
+                canvas?.drawText(line, textX, textY, notePaint)
+            }
             textY += lineHeight
         }
         
-        // Dibujar el borde final de la caja de nota
-        val finalBoxRect = RectF(margin, localY - (if (localY == margin) 0f else 0f), pageWidth - margin, textY - (lineHeight / 2))
-        canvas?.drawRect(finalBoxRect, stroke)
+        // Dibujar el borde final de la caja de nota con esquina redondeada y padding adecuado
+        val finalBoxBottom = maxOf(textY + 6f, currentBoxStartY + 45f)
+        val finalBoxRect = RectF(margin, currentBoxStartY, pageWidth - margin, finalBoxBottom)
+        canvas?.drawRoundRect(finalBoxRect, 6f, 6f, stroke)
         
-        return textY + 10f
+        return finalBoxBottom + 12f
     }
 
     private fun drawSignatureSection(canvas: Canvas, detail: Detail, y: Float, labelPaint: Paint, stroke: Paint): Float {
@@ -435,19 +448,24 @@ class PdfGenerator(private val context: Context) {
 
     private fun splitText(text: String, paint: Paint, maxWidth: Float): List<String> {
         if (text.isBlank()) return listOf("")
-        val paragraphs = text.split("\n")
+        val paragraphs = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         val allLines = mutableListOf<String>()
         for (paragraph in paragraphs) {
-            val words = paragraph.split(" ")
+            val trimmedParagraph = paragraph.trimEnd()
+            if (trimmedParagraph.isEmpty()) {
+                allLines.add("")
+                continue
+            }
+            val words = trimmedParagraph.split(Regex("\\s+"))
             var currentLine = ""
             for (word in words) {
+                if (word.isEmpty()) continue
                 val testLine = if (currentLine.isEmpty()) word else "$currentLine $word"
                 if (paint.measureText(testLine) <= maxWidth) {
                     currentLine = testLine
                 } else {
                     if (currentLine.isNotEmpty()) allLines.add(currentLine)
                     currentLine = word
-                    // Si una sola palabra es más ancha que maxWidth, cortarla (caso raro pero posible)
                     while (paint.measureText(currentLine) > maxWidth) {
                         var sub = currentLine
                         while (sub.isNotEmpty() && paint.measureText(sub) > maxWidth) {
@@ -464,7 +482,6 @@ class PdfGenerator(private val context: Context) {
                 }
             }
             if (currentLine.isNotEmpty()) allLines.add(currentLine)
-            else if (paragraphs.size > 1) allLines.add("")
         }
         return allLines
     }
