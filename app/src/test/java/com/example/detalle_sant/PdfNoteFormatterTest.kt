@@ -74,6 +74,25 @@ class PdfNoteFormatterTest {
     }
 
     @Test
+    fun testPreservesNumberedParenthesisListAndTrailingNote() {
+        val input = """
+            1) Foco
+            2) Cinta
+            3) Gabinete
+            Sigue escribiendo la nota
+        """.trimIndent()
+
+        val result = PdfNoteFormatter.normalizeNote(input)
+        val lines = result.split("\n")
+
+        assertEquals(4, lines.size)
+        assertEquals("1) Foco", lines[0])
+        assertEquals("2) Cinta", lines[1])
+        assertEquals("3) Gabinete", lines[2])
+        assertEquals("Sigue escribiendo la nota", lines[3])
+    }
+
+    @Test
     fun testEmptyAndBlankNotes() {
         assertEquals("", PdfNoteFormatter.normalizeNote(""))
         assertEquals("", PdfNoteFormatter.normalizeNote("   \n\n  "))

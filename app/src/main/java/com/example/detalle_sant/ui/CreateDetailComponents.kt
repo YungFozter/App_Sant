@@ -1,5 +1,8 @@
 package com.example.detalle_sant.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,6 +16,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,14 +26,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.detalle_sant.data.InvoiceItem
 import com.example.detalle_sant.data.SavedSignature
+import com.example.detalle_sant.util.NoteEditorState
+import com.example.detalle_sant.util.NoteListFormatter
 
 /**
  * Tarjeta contenedor principal para las secciones del formulario.
@@ -444,3 +452,218 @@ fun SectionHeader(
     onToggle = onToggle,
     modifier = modifier
 )
+
+/**
+ * Editor de Nota / Comentario con modo activable/desactivable de lista numerada autoincrementable (1), 2), 3)...).
+ * 100% responsivo y adaptable al escalado de tipografía del sistema.
+ */
+@Composable
+fun CreateDetailNoteEditor(
+    noteComment: String,
+    onNoteCommentChange: (String) -> Unit,
+    noteEnabled: Boolean,
+    onToggleNoteEnabled: () -> Unit,
+    isNumberedListEnabled: Boolean,
+    onToggleNumberedList: (Boolean) -> Unit,
+    primaryBlack: Color,
+    textFieldColors: TextFieldColors,
+    modifier: Modifier = Modifier
+) {
+    var textFieldValue by remember {
+        mutableStateOf(
+            TextFieldValue(
+                text = noteComment,
+                selection = TextRange(noteComment.length)
+            )
+        )
+    }
+
+    // Sincronizar cambios externos (carga de borrador, edición de detalle existente, limpieza)
+    LaunchedEffect(noteComment) {
+        if (noteComment != textFieldValue.text) {
+            textFieldValue = TextFieldValue(
+                text = noteComment,
+                selection = TextRange(noteComment.length)
+            )
+        }
+    }
+
+    val toggleContainerColor by animateColorAsState(
+        targetValue = if (isNumberedListEnabled && noteEnabled) primaryBlack else Color(0xFFF1F1F1),
+        animationSpec = tween(durationMillis = 180),
+        label = "noteListToggleBg"
+    )
+    val toggleContentColor by animateColorAsState(
+        targetValue = if (isNumberedListEnabled && noteEnabled) Color.White else primaryBlack,
+        animationSpec = tween(durationMillis = 180),
+        label = "noteListToggleFg"
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        CreateDetailSectionHeader(
+            title = "NOTA / COMENTARIO",
+            isEnabled = noteEnabled,
+            onToggle = onToggleNoteEnabled
+        )
+
+        // Barra de herramienta de Lista Numerada (activable / desactivable)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (noteEnabled) 1f else 0.55f),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Surface(
+                onClick = {
+                    if (!noteEnabled) return@Surface
+                    val currentState = NoteEditorState(
+                        text = textFieldValue.text,
+                        cursorPosition = textFieldValue.selection.end
+                    )
+                    val nextEnabled = !isNumberedListEnabled
+                    val updatedState = if (nextEnabled) {
+                        NoteListFormatter.enableNumberedList(currentState)
+                    } else {
+                        NoteListFormatter.disableNumberedList(currentState)
+                    }
+                    textFieldValue = TextFieldValue(
+                        text = updatedState.text,
+                        selection = TextRange(updatedState.cursorPosition)
+                    )
+                    onToggleNumberedList(nextEnabled)
+                    if (updatedState.text != noteComment) {
+                        onNoteCommentChange(updatedState.text)
+                    }
+                },
+                enabled = noteEnabled,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 44.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = toggleContainerColor,
+                border = if (!isNumberedListEnabled || !noteEnabled) {
+                    BorderStroke(1.dp, primaryBlack.copy(alpha = 0.14f))
+                } else {
+                    null
+                }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FormatListNumbered,
+                            contentDescription = "Lista numerada",
+                            tint = toggleContentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = if (isNumberedListEnabled) {
+                                "Lista numerada activa"
+                            } else {
+                                "Activar lista numerada"
+                            },
+                            color = toggleContentColor,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isNumberedListEnabled && noteEnabled) {
+                            Color.White.copy(alpha = 0.18f)
+                        } else {
+                            primaryBlack.copy(alpha = 0.08f)
+                        }
+                    ) {
+                        Text(
+                            text = if (isNumberedListEnabled) "ACTIVA" else "1) 2) 3)",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = toggleContentColor,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Black,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(visible = isNumberedListEnabled && noteEnabled) {
+                Text(
+                    text = "Presiona Enter para agregar el siguiente número automáticamente. Desactívala para continuar con texto normal.",
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    color = primaryBlack.copy(alpha = 0.6f),
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = textFieldValue,
+            onValueChange = { incomingValue ->
+                val previousState = NoteEditorState(
+                    text = textFieldValue.text,
+                    cursorPosition = textFieldValue.selection.end
+                )
+                val incomingState = NoteEditorState(
+                    text = incomingValue.text,
+                    cursorPosition = incomingValue.selection.end
+                )
+                val processedState = NoteListFormatter.onTextChanged(
+                    previous = previousState,
+                    current = incomingState,
+                    isListModeEnabled = isNumberedListEnabled
+                )
+                val resolvedValue = if (processedState.text != incomingValue.text) {
+                    TextFieldValue(
+                        text = processedState.text,
+                        selection = TextRange(processedState.cursorPosition)
+                    )
+                } else {
+                    incomingValue
+                }
+                textFieldValue = resolvedValue
+                if (resolvedValue.text != noteComment) {
+                    onNoteCommentChange(resolvedValue.text)
+                }
+            },
+            enabled = noteEnabled,
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (noteEnabled) 1f else 0.6f),
+            placeholder = {
+                Text(
+                    text = if (isNumberedListEnabled) {
+                        "1) Escribe el primer elemento..."
+                    } else {
+                        "Escribe una nota opcional..."
+                    },
+                    color = Color.Gray.copy(alpha = 0.5f)
+                )
+            },
+            minLines = 3,
+            shape = RoundedCornerShape(20.dp),
+            colors = textFieldColors
+        )
+    }
+}

@@ -82,6 +82,7 @@ data class DetailDraft(
     val deliveryDate: String = "",
     val noteComment: String = "",
     val noteEnabled: Boolean = true,
+    val noteListModeEnabled: Boolean = false,
     val signaturesEnabled: Boolean = true,
     val equipment: String = "",
     val brand: String = "",

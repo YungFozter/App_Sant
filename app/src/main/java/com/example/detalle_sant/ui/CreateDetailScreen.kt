@@ -17,7 +17,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -78,6 +77,7 @@ fun CreateDetailScreen(
     var deliveryDate by remember { mutableStateOf("") }
     var noteComment by remember { mutableStateOf("") }
     var noteEnabled by remember { mutableStateOf(true) }
+    var noteListModeEnabled by remember { mutableStateOf(false) }
     var signaturesEnabled by remember { mutableStateOf(true) }
 
     var equipment by remember { mutableStateOf("") }
@@ -116,6 +116,7 @@ fun CreateDetailScreen(
             deliveryDate = draft.deliveryDate
             noteComment = draft.noteComment
             noteEnabled = draft.noteEnabled
+            noteListModeEnabled = draft.noteListModeEnabled
             signaturesEnabled = draft.signaturesEnabled
             equipment = draft.equipment
             brand = draft.brand
@@ -151,8 +152,8 @@ fun CreateDetailScreen(
 
     LaunchedEffect(
         client, clientNit, clientPhone, receptionDate, deliveryDate, noteComment, noteEnabled,
-        signaturesEnabled, equipment, brand, model, fault, repair, itemTotal, itemsList,
-        selectedSenderSignatureId, selectedCustomerSignatureId, itemBeingEdited, draftKey
+        noteListModeEnabled, signaturesEnabled, equipment, brand, model, fault, repair, itemTotal,
+        itemsList, selectedSenderSignatureId, selectedCustomerSignatureId, itemBeingEdited, draftKey
     ) {
         // Debounce para evitar guardados excesivos durante la escritura
         delay(500)
@@ -166,6 +167,7 @@ fun CreateDetailScreen(
                 deliveryDate = deliveryDate,
                 noteComment = noteComment,
                 noteEnabled = noteEnabled,
+                noteListModeEnabled = noteListModeEnabled,
                 signaturesEnabled = signaturesEnabled,
                 equipment = equipment,
                 brand = brand,
@@ -623,31 +625,21 @@ fun CreateDetailScreen(
                     }
                 }
 
-                // Sección 4: Nota / Comentario Adicional
+                // Sección 4: Nota / Comentario Adicional con soporte de Lista Numerada
                 CreateDetailMainCard(
                     primaryBlack = primaryBlack,
                     shape = mainCardShape
                 ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        CreateDetailSectionHeader(
-                            title = "NOTA / COMENTARIO",
-                            isEnabled = noteEnabled,
-                            onToggle = { noteEnabled = !noteEnabled }
-                        )
-
-                        OutlinedTextField(
-                            value = noteComment,
-                            onValueChange = { noteComment = it },
-                            enabled = noteEnabled,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .alpha(if (noteEnabled) 1f else 0.6f),
-                            placeholder = { Text("Escribe una nota opcional...", color = Color.Gray.copy(alpha = 0.5f)) },
-                            minLines = 3,
-                            shape = RoundedCornerShape(20.dp),
-                            colors = textFieldColors
-                        )
-                    }
+                    CreateDetailNoteEditor(
+                        noteComment = noteComment,
+                        onNoteCommentChange = { noteComment = it },
+                        noteEnabled = noteEnabled,
+                        onToggleNoteEnabled = { noteEnabled = !noteEnabled },
+                        isNumberedListEnabled = noteListModeEnabled,
+                        onToggleNumberedList = { noteListModeEnabled = it },
+                        primaryBlack = primaryBlack,
+                        textFieldColors = textFieldColors
+                    )
                 }
 
                 // Sección 5: Firmas Digitales
